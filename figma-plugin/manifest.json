@@ -1,0 +1,8 @@
+{
+  "name": "Portfolio Wireframe Builder",
+  "id": "portfolio-wireframe-builder-kn",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page"
+}

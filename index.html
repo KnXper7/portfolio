@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koundinya Namuduri — Portfolio</title>
+<meta name="description" content="Koundinya Namuduri makes simple, user-friendly websites and engaging Unity games.">
+<meta name="theme-color" content="#0a0c1e">
+<meta property="og:title" content="Koundinya Namuduri — Portfolio">
+<meta property="og:description" content="Simple, user-friendly websites and engaging Unity games.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/paper-siege.jpg">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<!--
+  INDEX.HTML — THE PAGE LAYOUT.
+  You usually don't need to edit this file:
+    • words, links, projects, orb + portal colors → content.js
+    • site colors, fonts, spacing                 → style.css
+  To reorder sections, move a whole <section> ... </section> block up or down.
+  To hide a section, delete its block.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Manrope:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="orb" aria-hidden="true"></canvas>
+
+<!-- Nav: each link jumps to the section with that id further down this page -->
+<header class="bar">
+  <a class="logo" href="#home" data-text="name"></a>
+  <nav id="nav">
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#games">Games</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero" id="home">
+    <div class="hero-body">
+      <h1 class="headline">
+        <span data-text="heroLead"></span>
+        <span class="swap"><b class="holo" id="word"></b></span>
+      </h1>
+      <p class="bio" id="bio"></p>
+      <div class="row">
+        <a class="btn solid" href="#work">See my projects</a>
+        <a class="btn" id="hero-github" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- About me + tools, right under the top -->
+  <section class="pad" id="about">
+    <div class="section-head reveal"><h2 data-text="aboutTitle"></h2></div>
+    <div class="two">
+      <div class="glass block reveal about" id="about-text"></div>
+      <div class="glass block reveal">
+        <h3 class="sub" data-text="skillsTitle"></h3>
+        <div class="tools" id="skills"></div>
+      </div>
+    </div>
+    <div class="glass block reveal story-wrap">
+      <h3 class="sub" data-text="timelineTitle"></h3>
+      <ol class="story" id="timeline"></ol>
+    </div>
+  </section>
+
+  <section class="marquee" aria-hidden="true">
+    <div id="marquee-b"></div>
+  </section>
+
+  <!-- Scrolling down slides this gallery sideways -->
+  <section class="pin" id="work">
+    <div class="sticky">
+      <div class="track" id="track"></div>
+      <div class="counter"><b id="count">01</b> <span>/ <i id="total"></i></span></div>
+    </div>
+  </section>
+
+  <section class="pad" id="games">
+    <div class="section-head reveal"><h2 data-text="gamesTitle"></h2></div>
+    <div class="grid big" id="games-grid"></div>
+  </section>
+
+  <section class="pad contact" id="contact">
+    <h2 class="headline reveal" id="contact-title"></h2>
+    <p class="reveal" data-text="contactText"></p>
+    <div class="links reveal" id="contact-links"></div>
+  </section>
+
+</main>
+
+<footer><span data-text="footer"></span><a href="#home">Back to top ↑</a></footer>
+
+<script src="content.js"></script>
+<script src="orb.js"></script>
+<script>
+  // Fills the page from content.js and runs the scroll effects. No need to edit below.
+  const $ = id => document.getElementById(id);
+  const rich = s => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const link = (url, label, cls = "") => url ? `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${label}</a>` : "";
+
+  document.title = SITE.name + " — Portfolio";
+  document.querySelectorAll("[data-text]").forEach(el => el.textContent = SITE[el.dataset.text] ?? "");
+  const holo = s => s.replace(/\*\*(.+?)\*\*/g, '<span class="holo">$1</span>');
+  $("bio").innerHTML = rich(SITE.bio);
+  const fancy = s => s.replace(/\*\*(.+?)\*\*/g, '<span class="holo">$1</span>').replace(/\*(.+?)\*/g, "<em>$1</em>");
+  $("about-text").innerHTML = (SITE.photo ? `<img class="me" src="${SITE.photo}" alt="${SITE.name}">` : "") +
+    SITE.about.map((p, i) => `<p class="${["a-hi", "a-big"][i] || "a-body"}">${fancy(p)}</p>`).join("");
+  $("hero-github").href = (SITE.links.find(l => l.label === "GitHub") || {}).url || "#";
+  $("contact-title").innerHTML = holo(SITE.contactTitle);
+  $("contact-links").innerHTML = SITE.links.filter(l => l.url).map(l => link(l.url, l.label, "btn")).join("");
+
+  // Rotating word in the headline
+  const word = $("word"); let wi = 0;
+  // Long words wrap onto a second line at the same size; the space grows smoothly
+  const fit = () => { word.parentElement.style.height = word.offsetHeight + "px"; };
+  const show = () => { word.textContent = SITE.heroWords[wi % SITE.heroWords.length]; fit(); };
+  show();
+  setInterval(() => {
+    word.classList.add("out");
+    setTimeout(() => { wi++; show(); word.classList.remove("out"); }, 450);
+  }, 2600);
+  addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+
+  const panel = (p, i, reveal, wide) => {
+    const [a, b, c] = p.colors || ["#2f7dff", "#b58cff", "#ff4fd8"];
+    const num = String(i + 1).padStart(2, "0");
+    return `
+    <article class="panel glass${reveal ? " reveal" : ""}${wide ? " wide" : ""}" style="--i:${reveal ? i % 4 : 0};--p1:${a};--p2:${b};--p3:${c}">
+      <div class="shot">${p.image ? `<img src="${p.image}" alt="Screenshot of ${p.title}" loading="lazy" decoding="async">` : `<span>${num}</span>`}</div>
+      <div class="info">
+        ${p.subtitle ? `<div class="label">${p.subtitle}</div>` : ""}
+        <h3>${p.title}</h3>
+        <p>${p.description}</p>
+        <div class="links">${link(p.demo, (p.demoLabel || "Live demo") + " ↗")}${link(p.code, "Code ↗")}</div>
+      </div>
+    </article>`;
+  };
+  $("track").innerHTML = `
+    <div class="intro">
+      <h2 class="headline">${SITE.featuredTitle}</h2>
+    </div>` + SITE.featured.map((p, i) => panel(p, i, false, true)).join("");
+  $("total").textContent = String(SITE.featured.length).padStart(2, "0");
+  $("games-grid").innerHTML = SITE.games.map((p, i) => panel(p, i, true)).join("");
+  $("skills").dataset.style = SITE.ballStyle || "glow";
+  $("skills").innerHTML = SITE.skills.map(s => `<span class="ball" style="--c:${s.color}">${s.icon ? `<i class="ico" style="--icon:url('${s.icon}')"></i>` : ""}<b>${s.name}</b></span>`).join("");
+  $("timeline").innerHTML = SITE.timeline.map((t, i) =>
+    `<li><time>${t.when}</time><b>${t.what}</b>${t.note ? `<p>${t.note}</p>` : ""}</li>`).join("");
+  $("marquee-b").innerHTML = SITE.heroWords.map(w => w.replace(".", "")).join(" <i>✦</i> ").concat(" <i>✦</i> ").repeat(4);
+
+  // Reveal things as they scroll into view
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // Highlight the nav link for the section you're in
+  const navLinks = [...document.querySelectorAll("#nav a")];
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["home", "about", "work", "games", "contact"].forEach(id => spy.observe($(id)));
+
+  // Bouncy tool balls: they drop in, bounce off each other, jump when you
+  // scroll, and you can grab and throw them.
+  (() => {
+    const pit = $("skills"), calmBalls = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const balls = [...pit.querySelectorAll(".ball")].map((el, i) => {
+      const longest = Math.max(...el.textContent.split(" ").map(w => w.length));
+      const r = longest > 8 ? 60 : longest > 4 ? 51 : 43;       // three sizes
+      const [cr, cg, cb] = [1, 3, 5].map(k => parseInt((SITE.skills[i].color || "#888888").slice(k, k + 2), 16));
+      if (cr * .299 + cg * .587 + cb * .114 < 150) el.classList.add("light");   // white label on darker balls
+      el.style.width = el.style.height = r * 2 + "px";
+      const shade = document.createElement("i"); shade.className = "shade"; shade.style.width = r * 2 + "px"; pit.prepend(shade);
+      return { el, shade, r, x: 0, y: 0, vx: 0, vy: 0, sx: 0, sy: 0 };
+    });
+    let W = 0, H = 0, held = null, last = 0, running = false, lastY = scrollY, px = 0, py = 0;
+    const size = () => { W = pit.clientWidth; H = pit.clientHeight - 10; };
+    const place = () => { size(); balls.forEach((b, i) => {
+      b.x = b.r + (W - 2 * b.r) * ((i * 0.37 + 0.15) % 1); b.y = calmBalls ? H - b.r : b.r + (i % 3) * 30;
+      b.vx = (i % 2 ? 1 : -1) * 120; b.vy = 0; }); };
+    const draw = b => {
+      b.el.style.transform = `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0) scale(${1 + b.sx - b.sy}, ${1 + b.sy - b.sx})`;
+      const k = Math.max(.3, 1 - (H - b.r - b.y) / 260);      // shadow on the floor shrinks as the ball rises
+      b.shade.style.transform = `translate3d(${b.x - b.r}px, ${H - 9}px, 0) scale(${k})`;
+      b.shade.style.opacity = k * k * .8;
+    };
+    function step(now) {
+      if (!running) return;
+      const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+      for (const b of balls) {
+        if (b === held) { b.vx = (px - b.x) / dt * .5; b.vy = (py - b.y) / dt * .5; b.x = px; b.y = py; }
+        else { b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+        b.sx *= .86; b.sy *= .86;
+        if (b.x < b.r)     { b.x = b.r;     if (b.vx < 0) { b.sy = Math.min(-b.vx / 2600, .1); b.vx *= -.8; } }
+        if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 0) { b.sy = Math.min(b.vx / 2600, .1);  b.vx *= -.8; } }
+        if (b.y > H - b.r) { b.y = H - b.r; if (b.vy > 0) { b.sx = Math.min(b.vy / 2600, .1);  b.vy *= -.8; b.vx *= .985; if (Math.abs(b.vy) < 40) b.vy = 0; } }
+        if (b.y < b.r && b.vy < 0) { b.y = b.r; b.vy *= -.8; }
+      }
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = a.r + b.r;
+        if (d >= min) continue;
+        const nx = dx / d, ny = dy / d, push = (min - d) / 2;
+        if (a !== held) { a.x -= nx * push; a.y -= ny * push; }
+        if (b !== held) { b.x += nx * push; b.y += ny * push; }
+        const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rel < 0) { const k = -rel * .9; a.vx -= nx * k; a.vy -= ny * k; b.vx += nx * k; b.vy += ny * k; }
+      }
+      balls.forEach(draw);
+      requestAnimationFrame(step);
+    }
+    const at = e => { const q = pit.getBoundingClientRect(); px = e.clientX - q.left; py = e.clientY - q.top; };
+    balls.forEach(b => b.el.addEventListener("pointerdown", e => { held = b; at(e); b.el.setPointerCapture(e.pointerId); e.preventDefault(); }));
+    pit.addEventListener("pointermove", e => { if (held) at(e); });
+    addEventListener("pointerup", () => held = null);
+    addEventListener("scroll", () => {          // scrolling kicks them into the air
+      const dy = scrollY - lastY; lastY = scrollY;
+      if (running && !calmBalls) balls.forEach(b => { if (b.y > H - b.r - 2) { b.vy -= Math.min(Math.abs(dy) * 14, 700); b.vx += (Math.random() - .5) * 160; } });
+    }, { passive: true });
+    addEventListener("resize", size);
+    place(); balls.forEach(draw);
+    new IntersectionObserver(es => es.forEach(e => {
+      const was = running; running = e.isIntersecting && !calmBalls;
+      if (running && !was) { last = performance.now(); requestAnimationFrame(step); }
+    })).observe(pit);
+  })();
+
+  // Scroll-driven motion
+  const pin = $("work"), track = $("track"), wide = matchMedia("(min-width: 901px)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let overflow = 0;
+  const measure = () => {
+    overflow = wide.matches ? Math.max(track.scrollWidth - innerWidth, 0) : 0;
+    pin.style.height = wide.matches ? `${innerHeight + overflow}px` : "";
+    update();
+  };
+  const panels = [...track.querySelectorAll(".panel")];
+  function update() {
+    const y = scrollY, vh = innerHeight;
+    if (calm) return;
+    // Hero text lifts away as you leave
+    const hb = document.querySelector(".hero-body"), k = Math.min(y / vh, 1);
+    hb.style.transform = `translate3d(0, ${-k * 90}px, 0)`;
+    hb.style.opacity = 1 - k * 1.4;
+    // Gallery: vertical scroll becomes sideways travel
+    if (overflow) {
+      const p = Math.min(Math.max((y - pin.offsetTop) / overflow, 0), 1);
+      track.style.transform = `translate3d(${-p * overflow}px, 0, 0)`;
+      let n = 1;
+      panels.forEach((el, i) => { if (el.getBoundingClientRect().left < innerWidth * .55) n = i + 1; });
+      $("count").textContent = String(n).padStart(2, "0");
+    }
+  }
+  // The big outlined words keep gliding on their own, and scrolling speeds them up
+  (() => {
+    const row = $("marquee-b"); let x = 0, prev = performance.now(), prevY = scrollY;
+    if (calm) return;
+    (function glide(now) {
+      const dt = Math.min(now - prev, 50) / 1000; prev = now;
+      x += 70 * dt + Math.abs(scrollY - prevY) * .5; prevY = scrollY;
+      const loop = row.scrollWidth / 4;            // the words repeat 4 times
+      if (loop) row.style.transform = `translate3d(${-(x % loop)}px, 0, 0)`;
+      requestAnimationFrame(glide);
+    })(prev);
+  })();
+
+  let queued = false;
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } }, { passive: true });
+  addEventListener("resize", measure);
+  addEventListener("load", measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  measure();
+</script>
+</body>
+</html>
